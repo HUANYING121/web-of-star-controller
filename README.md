@@ -1,5 +1,12 @@
 # Web of Star Controller
 
+> [!NOTE]
+> **DeepSeek 辅助开发声明 / DeepSeek-assisted development disclosure**
+>
+> 本项目在开发过程中使用了 **DeepSeek** 模型辅助编写代码、重构模块、审查实现和设计测试。所有由 AI 辅助生成的内容均经过项目维护者审核、整合与实机验证；项目设计、发布决定与最终质量由维护者负责。
+>
+> Portions of this project were developed with assistance from **DeepSeek** models, including code generation, refactoring, implementation review and test design. AI-assisted output was reviewed, integrated and verified by the project maintainer, who remains responsible for the project and its releases.
+
 面向 iPad 的中文《星际公民》遥测与动作控制网页。电脑在后台读取游戏本机的官方 SDK 遥测流，iPad 在同一局域网里用 Safari 打开控制中心，即可查看飞船、船员、任务与实时告警，并触发游戏当前允许遥测客户端执行的动作。
 
 > 本项目是非官方、独立的社区工具，与 Cloud Imperium Games 无关联。遥测协议、SDK 与游戏名称的权利归其各自权利人所有。控制页使用的官方游戏动作图标适用单独的 CIG 资产许可，详见「来源与许可」。
