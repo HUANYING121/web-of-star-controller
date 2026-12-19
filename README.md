@@ -6,6 +6,43 @@
 
 界面预览：[官方游戏动作图标效果预览](screenshots/game-icons-preview.png) · [分键控制台实机预览](screenshots/deck-control-portrait.png)，均由实际打包的界面资源渲染。
 
+## English Overview
+
+**Web of Star Controller** is an unofficial, community-built telemetry dashboard and customizable key-deck control surface for *Star Citizen*. A lightweight Node.js bridge on your PC reads the game's local Game Telemetry gRPC service. An iPad on the same LAN opens the responsive web control center in Safari, while a native Windows client embeds the complete interface in a WinForms + WebView2 window.
+
+The interface is bilingual: **Simplified Chinese and English**. Use the **中 / EN** switch in the top bar; the choice is remembered on that device.
+
+### Highlights
+
+- **Live telemetry dashboard** — ship identity, speed, heading, altitude, G-force, fuel, hull, shields, power groups, weapons, quantum travel, location, contracts, character vitals and environment.
+- **Customizable key deck** — a 4 × 3 touch control surface with nine built-in layouts, live mirrored switch states, single-key on/off controls, long-press actions, hold-to-confirm dangerous actions and one-shot momentary actions.
+- **Automatic layout switching** — detects whether the player is flying in SCM, navigating or in quantum travel, landed, acting as a gunner, mining, salvaging, scanning, on foot, in EVA or incapacitated, then opens the matching layout. Auto-follow can be disabled or temporarily overridden.
+- **Player customization** — edit any key from a catalog of 123 single-key functions, create and rename pages, reorder or delete custom pages, assign automatic-open conditions, and reset built-in or all layouts. Layouts are stored locally on each browser/device.
+- **Windows desktop client** — starts the hidden background service automatically, shows the LAN URL at launch and provides Start, Stop, Restart, Copy URL and service-panel controls without an extra browser window.
+- **Safe touch interaction** — scrolling, dragging or losing focus cancels pending presses; dangerous actions fire only when held and released in place.
+- **Offline demo** — a built-in mock game server speaks the official gRPC protocol, so the UI and action round trips can be tested without launching the game.
+
+### Quick Start
+
+Requirements: Windows 10/11 x64, Node.js 22+, Microsoft Edge WebView2 Runtime, and the Star Citizen game client for live data. Download the ready-to-run Windows ZIP from [Releases](https://github.com/HUANYING121/web-of-star-controller/releases), or clone this repository and run **npm ci**.
+
+1. Extract the Windows package and double-click **Web of Star Controller.exe**. The launcher starts the background service and displays the local iPad URL.
+2. In the game, open **Options → Comms, FOIP, VR & Head Tracking** and enable **Game Telemetry**. Enable **Game Telemetry Actions** if you want the Controls page. Copy **Game Telemetry Passphrase**.
+3. Connect the iPad and PC to the same trusted Wi-Fi network. Open the LAN URL shown by the desktop client in iPad Safari; no access code is required.
+4. Paste the game passphrase into the connection page. The passphrase stays in PC process memory only and is not written to disk, logs or browser storage.
+
+For a hardware-free demo, run **npm run demo**, then open http://127.0.0.1:8787.
+
+### Important security notes
+
+- The HTTP server intentionally has **no access code or user authentication**. Any device that can reach port 8787 on your LAN can view telemetry and trigger actions allowed by the game. Use only a trusted private network and never expose the port to the internet.
+- The bridge connects only to the game's local loopback endpoint (127.0.0.1:2942 by default). Keep the game's **Local Services Access** on **Local Only**.
+- Command use is limited to actions the game returns in its live allowlist. The project never triggers an action from telemetry alone; every action requires a direct player tap or hold.
+
+### License
+
+Original project code is MIT-licensed. Star Citizen SDK, Microsoft WebView2, bundled fonts and official game action icons remain under their respective licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the license files in each directory. This project is independent and is not affiliated with or endorsed by Cloud Imperium Games.
+
 ## 快速开始
 
 环境：Windows 10/11，Node.js 22 或更高版本；依赖已列在 `package.json`，新环境运行 `npm ci`。服务器本身不需要 Rust、`protoc` 或浏览器扩展。
