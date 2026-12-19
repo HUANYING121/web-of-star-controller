@@ -406,16 +406,42 @@ namespace WebOfStarController.Desktop
             StatusSnapshot s = new StatusSnapshot();
             try
             {
-                string file = Path.Combine(root, ".runtime", "access.json"); if (!File.Exists(file)) return s;
-                string json = File.ReadAllText(file, Encoding.UTF8); AccessInfo a = new AccessInfo(); Match m = Regex.Match(json, "\"pid\"\\s*:\\s*(\\d+)"); if (m.Success) a.Pid = int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture);
-                m = Regex.Match(json, "\"port\"\\s*:\\s*(\\d+)"); a.Port = m.Success ? int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture) : 8787;
-                m = Regex.Match(json, "\"localUrl\"\\s*:\\s*\"([^\"]+)\""); a.LocalUrl = m.Success ? m.Groups[1].Value : "http://127.0.0.1:" + a.Port;
-                m = Regex.Match(json, "\"urls\"\\s*:\\s*\\[(.*?)\\]", RegexOptions.Singleline); if (m.Success) foreach (Match u in Regex.Matches(m.Groups[1].Value, "\"(http://[^\"]+)\"")) a.Urls.Add(u.Groups[1].Value);
-                s.Access = a; int pid; s.Online = Health(a.Port, out pid) && pid == a.Pid;
-                if (!s.Online) s.Error = "检测到过期的运行信息；后台服务未响应，可点击「启动」恢复。";
+                string file = Path.Combine(root, ".runtime", "access.json"); AccessInfo a = null; string json = null;
+                if (File.Exists(file)) json = File.ReadAllText(file, Encoding.UTF8);
+                if (!string.IsNullOrEmpty(json))
+                {
+                    a = new AccessInfo(); Match m = Regex.Match(json, "\"pid\"\\s*:\\s*(\\d+)"); if (m.Success) a.Pid = int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture);
+                    m = Regex.Match(json, "\"port\"\\s*:\\s*(\\d+)"); a.Port = m.Success ? int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture) : 8787;
+                    m = Regex.Match(json, "\"localUrl\"\\s*:\\s*\"([^\"]+)\""); a.LocalUrl = m.Success ? m.Groups[1].Value : "http://127.0.0.1:" + a.Port;
+                    m = Regex.Match(json, "\"urls\"\\s*:\\s*\\[(.*?)\\]", RegexOptions.Singleline); if (m.Success) foreach (Match u in Regex.Matches(m.Groups[1].Value, "\"(http://[^\"]+)\"")) a.Urls.Add(u.Groups[1].Value);
+                }
+                int port = a != null && a.Port > 0 ? a.Port : 8787; int pid;
+                if (!Health(port, out pid)) { s.Error = "后台服务未响应，可点击「启动」恢复。"; return s; }
+                // access.json may be missing or stale while a healthy service is still listening (for example after an interrupted stop). Rediscover from the live service.
+                if (a == null || a.Pid != pid)
+                {
+                    a = new AccessInfo { Pid = pid, Port = port, LocalUrl = "http://127.0.0.1:" + port };
+                    string cfg = FetchText(port, "/api/config");
+                    if (!string.IsNullOrEmpty(cfg))
+                    {
+                        Match lm = Regex.Match(cfg, "\"localUrl\"\\s*:\\s*\"([^\"]+)\""); if (lm.Success) a.LocalUrl = lm.Groups[1].Value;
+                        Match um = Regex.Match(cfg, "\"lanUrls\"\\s*:\\s*\\[(.*?)\\]", RegexOptions.Singleline); if (um.Success) foreach (Match u in Regex.Matches(um.Groups[1].Value, "\"(http://[^\"]+)\"")) a.Urls.Add(u.Groups[1].Value);
+                    }
+                }
+                s.Access = a; s.Online = true;
             }
             catch (Exception ex) { s.Error = "读取后台状态失败：" + Short(ex.Message); }
             return s;
+        }
+
+        private static string FetchText(int port, string route)
+        {
+            try
+            {
+                HttpWebRequest req = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + port + route); req.Proxy = null; req.Timeout = 900; req.ReadWriteTimeout = 900; req.KeepAlive = false;
+                using (HttpWebResponse resp = (HttpWebResponse)req.GetResponse()) using (StreamReader r = new StreamReader(resp.GetResponseStream(), Encoding.UTF8)) return r.ReadToEnd();
+            }
+            catch { return null; }
         }
 
         private static bool Health(int port, out int pid)

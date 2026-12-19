@@ -57,21 +57,36 @@ function processAlive(pid) {
   }
 }
 
-async function health(access) {
-  if (!access || !Number.isInteger(access.port)) return null;
+async function fetchJson(port, route) {
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), HEALTH_TIMEOUT_MS);
-    const response = await fetch(`http://127.0.0.1:${access.port}/api/health`, {
+    const response = await fetch(`http://127.0.0.1:${port}${route}`, {
       signal: controller.signal,
     });
     clearTimeout(timer);
     if (!response.ok) return null;
-    const body = await response.json();
-    return body?.ok === true && body.pid === access.pid ? body : null;
-  } catch {
-    return null;
-  }
+    return await response.json();
+  } catch { return null; }
+}
+
+async function liveServiceOnPort(port) {
+  if (!Number.isInteger(port) || port < 1) return null;
+  const body = await fetchJson(port, '/api/health');
+  return body?.ok === true && body?.app === 'web-of-star-controller' && Number.isInteger(body.pid) ? body : null;
+}
+
+function writeRecoveredAccess(live, config, port) {
+  const access = {
+    app: live.app, pid: live.pid, port, host: '0.0.0.0',
+    localUrl: config?.localUrl || `http://127.0.0.1:${port}`,
+    urls: Array.isArray(config?.lanUrls) ? config.lanUrls : [],
+    startedAt: new Date().toISOString(), recovered: true,
+  };
+  fs.mkdirSync(RUNTIME_DIR, { recursive: true });
+  fs.writeFileSync(ACCESS_FILE, JSON.stringify(access, null, 2) + '\n', { encoding: 'utf8', mode: 0o600 });
+  fs.writeFileSync(PID_FILE, String(live.pid), 'utf8');
+  return access;
 }
 
 function sleep(ms) {
@@ -105,9 +120,19 @@ function printAccess(access, title = 'Web of Star Controller（后台）') {
 
 async function existingService() {
   const access = readAccess();
-  if (!access) return null;
-  const live = await health(access);
-  if (live) return { access, live };
+  const fallbackPort = Number(process.env.SC_PORT) || 8787;
+  const ports = [];
+  if (Number.isInteger(access?.port)) ports.push(access.port);
+  if (!ports.includes(fallbackPort)) ports.push(fallbackPort);
+  for (const port of ports) {
+    const live = await liveServiceOnPort(port);
+    if (!live) continue;
+    if (access && access.port === port && access.pid === live.pid && access.localUrl) return { access, live, recovered: false };
+    // Running service found but access.json is missing, stale or belongs to another PID: rediscover and repair it.
+    const config = await fetchJson(port, '/api/config');
+    const repaired = writeRecoveredAccess(live, config, port);
+    return { access: repaired, live, recovered: true };
+  }
   return null;
 }
 
@@ -205,9 +230,9 @@ async function startService() {
 }
 
 async function stopService() {
-  const access = readAccess();
-  const live = access ? await health(access) : null;
-  if (!access || !live) {
+  const running = await existingService();
+  if (!running) {
+    const access = readAccess();
     print('没有正在运行的后台服务。');
     if (access) {
       try { fs.unlinkSync(ACCESS_FILE); } catch { /* absent */ }
@@ -216,6 +241,7 @@ async function stopService() {
     }
     return;
   }
+  const access = running.access;
 
   const pid = Number(access.pid);
   print(`正在停止后台服务（PID ${pid}）…`);
