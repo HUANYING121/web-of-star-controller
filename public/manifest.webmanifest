@@ -1,0 +1,15 @@
+{
+  "name": "Web of Star Controller",
+  "short_name": "Web of Star Controller",
+  "description": "面向 iPad 的星际公民中文遥测与控制中心（非官方社区项目）",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070d14",
+  "theme_color": "#070d14",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

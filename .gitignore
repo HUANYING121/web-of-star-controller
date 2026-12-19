@@ -1,0 +1,14 @@
+node_modules/
+.runtime/
+*.log
+.DS_Store
+.env
+.env.*
+coverage/
+.swarm-worktrees/
+.vscode/
+.idea/
+Thumbs.db
+
+# The browser viewer binary is not needed by Web of Star Controller.
+starcitizen-sdk-sc-5.0.4/bin/

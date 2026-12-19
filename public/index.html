@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070d14">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Web of Star Controller</title>
+  <link rel="manifest" href="/manifest.webmanifest?v=20261220-0450">
+  <link rel="icon" href="/icon.svg?v=20261220-0450" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon.svg?v=20261220-0450">
+  <link rel="stylesheet" href="/styles.css?v=20261220-0450">
+</head>
+<body>
+  <svg aria-hidden="true" focusable="false" style="display:none">
+    <symbol id="i-brand" viewBox="0 0 24 24">
+      <path d="M12 2.5c2.8 3.4 4.5 6.6 4.5 9.2a4.5 4.5 0 1 1-9 0C7.5 9.1 9.2 5.9 12 2.5Z"/>
+      <path d="M9 16.5h6M10.2 19.5h3.6"/>
+      <circle cx="12" cy="11.7" r="1.7"/>
+    </symbol>
+    <symbol id="i-overview" viewBox="0 0 24 24">
+      <rect x="3.5" y="4" width="17" height="12" rx="2"/>
+      <path d="M3.5 11.5h17M12 16v3.5M8.5 21h7"/>
+    </symbol>
+    <symbol id="i-ship" viewBox="0 0 24 24">
+      <path d="M12 3.5 19 17H5L12 3.5Z"/>
+      <path d="M8 17c1 2.2 2 3.2 4 3.2S15 19.2 16 17M4.5 13h15"/>
+    </symbol>
+    <symbol id="i-control" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"/>
+      <circle cx="12" cy="12" r="3"/>
+      <circle cx="12" cy="4.5" r="1.4"/>
+      <path d="M9 6.5 6.5 9M15 6.5l2.5 2.5M9 17.5l-2.5 2.5"/>
+    </symbol>
+    <symbol id="i-crew" viewBox="0 0 24 24">
+      <circle cx="12" cy="8.2" r="3.4"/>
+      <path d="M5.5 19.5c.9-3.2 3.4-4.8 6.5-4.8s5.6 1.6 6.5 4.8"/>
+    </symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="3.2"/>
+      <path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7"/>
+    </symbol>
+    <symbol id="i-link" viewBox="0 0 24 24">
+      <path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.1 1.1"/>
+      <path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.1-1.1"/>
+    </symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24">
+      <path d="M3 12h4l2.2-5.2 4 10 2.3-4.8H21"/>
+    </symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24">
+      <path d="M20 12a8 8 0 1 1-2.3-5.6"/>
+      <path d="M20 4v4h-4"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24">
+      <circle cx="10.5" cy="10.5" r="6"/>
+      <path d="m15 15 5 5"/>
+    </symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24">
+      <path d="M12 3.5 21 20H3L12 3.5Z"/>
+      <path d="M12 9.5v4.5M12 17.2v.2"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="m5 12.5 4.5 4.5L19 7.5"/>
+    </symbol>
+    <symbol id="i-x" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6 6 18"/>
+    </symbol>
+    <symbol id="i-power" viewBox="0 0 24 24">
+      <path d="M12 3v9"/>
+      <path d="M6.7 6.7a7.5 7.5 0 1 0 10.6 0"/>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"/>
+      <path d="M12 7.5V12l3 2"/>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24">
+      <path d="M12 3 5.5 5.8v5.4c0 4.3 2.7 7.5 6.5 9.3 3.8-1.8 6.5-5 6.5-9.3V5.8L12 3Z"/>
+    </symbol>
+    <symbol id="i-fuel" viewBox="0 0 24 24">
+      <path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/>
+      <path d="M3 21h14M15 10h3.5a1.5 1.5 0 0 1 1.5 1.5V20M15 13h4"/>
+      <path d="M8 7h4"/>
+    </symbol>
+    <symbol id="i-map" viewBox="0 0 24 24">
+      <path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z"/>
+      <path d="M9 4v14M15 6v14"/>
+    </symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24">
+      <path d="M6 3h8l4 4v14H6V3Z"/>
+      <path d="M14 3v4h4M9 12h6M9 16h6"/>
+    </symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24">
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/>
+      <circle cx="12" cy="12" r="2.8"/>
+    </symbol>
+  </svg>
+
+  <div class="screen lock" id="lockScreen" hidden>
+    <div class="screen-backdrop" aria-hidden="true"></div>
+    <div class="lock-card">
+      <div class="brand-mark" aria-hidden="true"><svg><use href="#i-brand"></use></svg></div>
+      <h1 class="brand-title">Web of Star Controller</h1>
+      <p class="brand-sub">遥测控制中心 · 正在连接后台服务</p>
+      <p class="lock-msg is-error" id="lockMsg" role="status" aria-live="polite">暂时无法连接电脑上的控制中心，请确认后台服务正在运行。</p>
+      <p class="lock-foot">连接恢复后刷新此页面即可直接进入 · 非官方社区项目</p>
+    </div>
+  </div>
+
+  <div class="screen connect" id="connectScreen" hidden>
+    <div class="connect-card">
+      <div class="brand-mark small" aria-hidden="true"><svg><use href="#i-brand"></use></svg></div>
+      <h1 class="connect-title">连接游戏遥测</h1>
+      <p class="connect-sub" id="connectSub">控制中心已在电脑上运行，接下来把它接入本机游戏的遥测服务。</p>
+      <form id="connectForm" novalidate>
+        <label class="field">
+          <span class="field-label">游戏服务地址</span>
+          <input id="endpointInput" class="input" type="text" spellcheck="false" autocomplete="off" value="127.0.0.1:2942" aria-label="游戏服务地址">
+        </label>
+        <label class="field">
+          <span class="field-label">Game Telemetry 口令</span>
+          <span class="password-wrap">
+            <input id="passphraseInput" class="input" type="password" autocomplete="off" spellcheck="false" aria-label="游戏遥测口令">
+            <button id="passToggle" class="icon-btn" type="button" aria-label="显示或隐藏口令"><svg><use href="#i-eye"></use></svg></button>
+          </span>
+        </label>
+        <p class="connect-hint">游戏内 Options → Comms, FOIP, VR &amp; Head Tracking：开启 Game Telemetry（使用控制页再开 Game Telemetry Actions），复制 Game Telemetry Passphrase 粘贴到上方。口令不会保存。</p>
+        <button class="btn btn-primary btn-wide" id="connectSubmit" type="submit">
+          <svg class="btn-icon"><use href="#i-link"></use></svg><span>连接</span>
+        </button>
+        <p class="form-msg" id="connectMsg" role="status" aria-live="polite"></p>
+      </form>
+      <button class="btn btn-ghost btn-wide" id="connectLater" type="button">先进入控制台</button>
+    </div>
+  </div>
+
+  <div class="shell" id="appShell" hidden>
+    <header class="topbar">
+      <div class="topbar-brand">
+        <span class="brand-mark mini" aria-hidden="true"><svg><use href="#i-brand"></use></svg></span>
+        <div class="topbar-titles">
+          <strong class="topbar-title">Web of Star Controller</strong>
+          <span class="topbar-sub">非官方社区项目 · SDK 5.0.4</span>
+        </div>
+      </div>
+      <div class="topbar-live">
+        <button class="status-pill" id="statusPill" type="button">
+          <span class="status-dot" id="statusDot" aria-hidden="true"></span>
+          <span class="status-text" id="statusText">未连接</span>
+          <span class="status-hz" id="statusHz">— Hz</span>
+        </button>
+        <div class="clock-block">
+          <span class="clock-label">游戏内时间</span>
+          <strong class="clock-time" id="gameClock">--:--:--</strong>
+        </div>
+      </div>
+    </header>
+
+    <div class="notice-stack" id="noticeStack">
+      <div class="status-banner" id="statusBanner" hidden role="status" aria-live="polite">
+        <svg class="banner-icon"><use href="#i-alert"></use></svg>
+        <div class="banner-body">
+          <strong id="bannerTitle"></strong>
+          <span id="bannerDetail"></span>
+        </div>
+        <button class="btn btn-small" id="bannerAction" type="button" hidden>处理</button>
+      </div>
+      <div class="life-banner" id="lifeBanner" hidden role="alert" aria-live="assertive">
+        <svg class="banner-icon"><use href="#i-alert"></use></svg>
+        <div class="banner-body">
+          <strong>角色死亡 · 等待重生</strong>
+          <span>检测到死亡事件或生命值归零；当前遥测读数可能来自失能后的状态，请以游戏画面为准。</span>
+        </div>
+      </div>
+    </div>
+
+    <main class="content" id="content">
+      <section class="view is-active" data-view="overview" id="view-overview" aria-labelledby="nav-overview"></section>
+      <section class="view" data-view="ship" id="view-ship" aria-labelledby="nav-ship"></section>
+      <section class="view" data-view="controls" id="view-controls" aria-labelledby="nav-controls"></section>
+      <section class="view" data-view="crew" id="view-crew" aria-labelledby="nav-crew"></section>
+      <section class="view" data-view="settings" id="view-settings" aria-labelledby="nav-settings"></section>
+    </main>
+
+    <nav class="nav" aria-label="主导航">
+      <button class="nav-item is-active" id="nav-overview" data-view="overview" role="tab" aria-selected="true" type="button">
+        <svg><use href="#i-overview"></use></svg><span>总览</span>
+      </button>
+      <button class="nav-item" id="nav-ship" data-view="ship" role="tab" aria-selected="false" type="button">
+        <svg><use href="#i-ship"></use></svg><span>飞船</span>
+      </button>
+      <button class="nav-item" id="nav-controls" data-view="controls" role="tab" aria-selected="false" type="button">
+        <svg><use href="#i-control"></use></svg><span>控制</span>
+      </button>
+      <button class="nav-item" id="nav-crew" data-view="crew" role="tab" aria-selected="false" type="button">
+        <svg><use href="#i-crew"></use></svg><span>船员</span>
+      </button>
+      <button class="nav-item" id="nav-settings" data-view="settings" role="tab" aria-selected="false" type="button">
+        <svg><use href="#i-settings"></use></svg><span>设置</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="/app.js?v=20261220-0450"></script>
+</body>
+</html>

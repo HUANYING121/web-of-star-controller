@@ -1,0 +1,26 @@
+{
+  "name": "web-of-star-controller",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "面向 iPad 局域网的中文星际公民遥测与控制中心（非官方社区项目）",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/main.mjs",
+    "bg": "node scripts/background.mjs start",
+    "bg:stop": "node scripts/background.mjs stop",
+    "bg:status": "node scripts/background.mjs status",
+    "demo": "node scripts/demo.mjs",
+    "mock": "node scripts/mock-upstream.mjs",
+    "windows:build": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-windows.ps1",
+    "windows:test": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-windows-exe.ps1",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.14.4",
+    "@grpc/proto-loader": "^0.8.0"
+  }
+}
