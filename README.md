@@ -44,6 +44,12 @@ npm run windows:test
 
 自检会自动启动客户端、检查后台 health、确认 WebView2 已载入 Web of Star Controller 页面与 5 个导航项、页面无需访问码即可进入，并保存整窗截图到 `.runtime/desktop-test/panel.png`。桌面客户端通过已有的 `scripts/background.mjs` 管理后台，因此与 `.cmd`、`npm run bg` 完全兼容。
 
+## 界面语言 / Language
+
+顶栏提供 **中 / EN** 切换：默认简体中文，点击后整个控制中心切换为英文并记住选择。覆盖连接页、状态提示、总览、飞船、船员、设置、分键控制台与动作编辑器；英文模式下动作键主标签使用内置英文短标签，玩家布局和语言偏好保存在当前浏览器。游戏自身回传的舰船名、地点名等本地化文本保持游戏原始内容。
+
+The top bar includes a **中 / EN** language switch. Chinese is the default; choosing English translates the connection screen, status notices, dashboard, ship, crew, settings, key deck and action editor. The choice is remembered on this device. Localized names supplied by the game, such as ship and location names, are shown as received.
+
 ## 游戏内设置
 
 在《星际公民》的 **Options > Comms, FOIP, VR & Head Tracking** 拉到末尾：

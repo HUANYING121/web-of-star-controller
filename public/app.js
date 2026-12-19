@@ -1,22 +1,23 @@
 /* Web of Star Controller — 原生 ESM，无外部依赖。所有遥测文本只通过 textContent 写入。 */
 
-import { ACTION_CATALOG } from './catalog.js?v=20261220-0455';
+import { ACTION_CATALOG } from './catalog.js?v=20261220-0510';
 import {
   LifeTracker, ShipWatch, MissionWatch, evaluateControl, requiresHoldConfirmation,
   HOLD_TO_CONFIRM_MS, atmosphereBand,
-} from './insights.js?v=20261220-0455';
+} from './insights.js?v=20261220-0510';
 import {
   DECK_SLOTS, DECK_SYSTEM_ACTIONS, DECK_CONTEXTS, DECK_STORAGE_KEY, isDeckSystemAction,
   createDefaultDeck, normalizeDeckConfig, parseStoredDeck, serializeDeckConfig,
   detectPlayerContext, resolveAutoPage, assignAutoContext, addCustomDeckPage,
   deleteCustomPage, resetBuiltinPage, resetAllDeck, moveDeckPage,
   deckSwitchFamily, presentDeckControl, resolveDeckSendAction, normalizeDeckActionId, buildDeckPickerCatalog,
-} from './deck.js?v=20261220-0455';
+} from './deck.js?v=20261220-0510';
+import { initI18n, setLanguage, isEnglish } from './i18n.js?v=20261220-0510';
 
 const $ = (id) => document.getElementById(id);
 const API_HEADERS = { 'X-Control-Client': 'web-of-star-controller' };
 const DEFAULT_ENDPOINT = '127.0.0.1:2942';
-const CLIENT_BUILD = '20261220-0455';
+const CLIENT_BUILD = '20261220-0510';
 const SCROLL_TAP_GUARD_MS = 380;
 const PRESS_MOVE_CANCEL_PX = 12;
 
@@ -206,14 +207,19 @@ function actionInfo(id) {
   const known = KNOWN_ACTIONS[id];
   const catalog = ACTION_CATALOG[id];
   const icon = catalog?.icon || ACTION_ICON_FALLBACKS[id] || null;
-  if (known) return { name: known[0], group: known[1], raw: id, icon, shortLabel: catalog?.shortLabel, sourceCategory: catalog?.sourceCategory };
-  if (catalog) return { name: catalog.name, group: catalog.group, raw: id, shortLabel: catalog.shortLabel, sourceCategory: catalog.sourceCategory, icon };
+  if (known) return { name: isEnglish() ? (catalog?.shortLabel || known[0]) : known[0], group: known[1], raw: id, icon, shortLabel: catalog?.shortLabel, sourceCategory: catalog?.sourceCategory };
+  if (catalog) return { name: isEnglish() ? (catalog.shortLabel || catalog.name) : catalog.name, group: catalog.group, raw: id, shortLabel: catalog.shortLabel, sourceCategory: catalog.sourceCategory, icon };
   const label = String(id || '').replace(/^v_/, '').replace(/_/g, ' ').replace(/\b[a-z]/g, (c) => c.toUpperCase());
   return { name: label || '未命名动作', group: '其他动作', raw: id, icon };
 }
 
 // 动作库按“一个功能一项”展示：on/off/toggle/set 变体已合并成单键开关或单键循环。
-const DECK_PICKER_ENTRIES = buildDeckPickerCatalog().map((entry) => ({ ...entry, info: { ...actionInfo(entry.id), name: entry.name, group: entry.group, shortLabel: '' } }));
+function deckPickerEntries() {
+  return buildDeckPickerCatalog().map((entry) => {
+    const info = actionInfo(entry.id);
+    return { ...entry, info: { ...info, name: isEnglish() ? info.name : entry.name, group: entry.group, shortLabel: '' } };
+  });
+}
 
 function actionGlyph(info, extraClass = '') {
   const glyph = h('span', { class: `action-glyph ${extraClass}`.trim(), 'aria-hidden': 'true' });
@@ -952,7 +958,7 @@ function renderDeckKey(slot, id, s, runtimeMap, editing) {
     return button;
   }
   const family = deckSwitchFamily(id), canonical = family ? family.id : normalizeDeckActionId(id);
-  const catalogInfo = actionInfo(canonical), info = family ? { ...catalogInfo, name: family.name } : catalogInfo;
+  const catalogInfo = actionInfo(canonical), info = family ? { ...catalogInfo, name: isEnglish() ? (catalogInfo.name || family.name) : family.name } : catalogInfo;
   const dangerous = !family && requiresHoldConfirmation(canonical);
   let control = null;
   try { control = evaluateControl(family?.mirrorId || canonical, s?.frame, { stale: s?.stale === true }); } catch { control = null; }
@@ -1006,7 +1012,7 @@ function renderDeckPicker(s, runtimeMap) {
       item.addEventListener('click', () => assignDeckSlot(sys.id)); body.append(item);
     }
   } else {
-    const list = DECK_PICKER_ENTRIES.filter((entry) => !query || `${entry.info.name} ${entry.id} ${entry.group} ${entry.keywords || ''}`.toLowerCase().includes(query));
+    const list = deckPickerEntries().filter((entry) => !query || `${entry.info.name} ${entry.id} ${entry.group} ${entry.keywords || ''}`.toLowerCase().includes(query));
     const groupOrder = [...GROUPS, ...new Set(list.map((item) => item.info.group).filter((g) => !GROUPS.includes(g)))];
     if (!list.length) body.append(h('div', { class: 'deck-picker-empty' }, `动作库中没有匹配「${d.pickerSearch.trim()}」的动作`));
     for (const group of groupOrder) {
@@ -1021,10 +1027,10 @@ function renderDeckPicker(s, runtimeMap) {
   }
   const search = h('input', { class: 'input deck-picker-search', type: 'search', placeholder: '搜索中文功能名或动作 ID…', autocomplete: 'off', spellcheck: 'false', value: d.pickerSearch, 'aria-label': '搜索动作库' });
   search.addEventListener('input', () => { d.pickerSearch = search.value; d.revision += 1; state.controlsForce = true; renderControls($('view-controls'), state.snapshot, true); const again = document.querySelector('.deck-picker-search'); if (again) { again.focus(); again.setSelectionRange(again.value.length, again.value.length); } });
-  const tabs = h('div', { class: 'deck-picker-tabs' }, ...[['actions', `单键功能 · ${DECK_PICKER_ENTRIES.length}`], ['system', '面板控制']].map(([id, label]) => { const button = h('button', { class: `deck-picker-tab ${d.pickerTab === id ? 'is-active' : ''}`.trim(), type: 'button' }, label); button.addEventListener('click', () => { d.pickerTab = id; d.pickerSearch = ''; d.revision += 1; state.controlsForce = true; scheduleRender(); }); return button; }));
+  const tabs = h('div', { class: 'deck-picker-tabs' }, ...[['actions', `单键功能 · ${deckPickerEntries().length}`], ['system', '面板控制']].map(([id, label]) => { const button = h('button', { class: `deck-picker-tab ${d.pickerTab === id ? 'is-active' : ''}`.trim(), type: 'button' }, label); button.addEventListener('click', () => { d.pickerTab = id; d.pickerSearch = ''; d.revision += 1; state.controlsForce = true; scheduleRender(); }); return button; }));
   const clear = h('button', { class: 'btn btn-danger btn-small', type: 'button' }, '清空此键'); clear.addEventListener('click', clearDeckSlot);
   const close = h('button', { class: 'btn btn-ghost btn-small', type: 'button' }, '关闭编辑器'); close.addEventListener('click', closeDeckEditor);
-  const currentInfo = current ? (isDeckSystemAction(current) ? (DECK_SYSTEM_ACTIONS.find((x) => x.id === current)?.name || current) : deckSwitchFamily(current)?.name || actionInfo(current).name) : '空键位';
+  const currentInfo = current ? (isDeckSystemAction(current) ? (DECK_SYSTEM_ACTIONS.find((x) => x.id === current)?.name || current) : (isEnglish() ? actionInfo(current).name : deckSwitchFamily(current)?.name || actionInfo(current).name)) : '空键位';
   const closeX = h('button', { class: 'icon-btn', type: 'button', 'aria-label': '关闭编辑器' }, icon('x')); closeX.addEventListener('click', closeDeckEditor);
   return h('div', { class: 'deck-editor' }, h('div', { class: 'deck-editor-head' }, h('div', {}, h('div', { class: 'deck-kicker' }, `正在编辑 · 键位 ${slot + 1}`), h('h3', {}, `第 ${Math.floor(slot / 4) + 1} 行 · 第 ${slot % 4 + 1} 列`), h('p', {}, `当前：${currentInfo}。开/关/切换变体已合并为一个功能键，选择后立即保存。`)), closeX), tabs, h('div', { class: 'search-wrap' }, icon('search'), search), h('div', { class: 'deck-alert' }, icon('alert'), '每个功能只占一个键：有镜像状态的按键直接显示开/关；瞬时动作保留单次点按；危险动作仍需按住确认。发送始终受实时白名单限制。'), body, h('div', { class: 'deck-editor-actions' }, clear, close));
 }
@@ -1276,12 +1282,21 @@ function bindStaticEvents() {
   window.addEventListener('blur', abortUnfinishedPress);
   document.addEventListener('visibilitychange', () => { if (document.hidden) abortUnfinishedPress(); });
   $('statusPill').addEventListener('click', () => switchView('settings'));
+  const langButton = $('langToggle');
+  const syncLanguageButton = () => {
+    const en = isEnglish(); langButton.textContent = en ? '中文' : 'EN';
+    langButton.title = en ? '切换为中文' : 'Switch to English'; langButton.setAttribute('aria-label', langButton.title);
+  };
+  langButton.addEventListener('click', () => { setLanguage(isEnglish() ? 'zh' : 'en'); syncLanguageButton(); state.controlsForce = true; scheduleRender(); });
+  window.addEventListener('languagechange', () => { syncLanguageButton(); state.controlsForce = true; scheduleRender(); });
+  syncLanguageButton();
   $('connectForm').addEventListener('submit', submitConnect);
   $('connectLater').addEventListener('click', () => { $('passphraseInput').value = ''; enterShell(); });
   $('passToggle').addEventListener('click', () => { const input = $('passphraseInput'); const showing = input.type === 'text'; input.type = showing ? 'password' : 'text'; $('passToggle').setAttribute('aria-label', showing ? '显示口令' : '隐藏口令'); });
 }
 
 async function bootstrap() {
+  initI18n();
   loadDeckState();
   bindStaticEvents();
   const auth = await api('/api/auth');

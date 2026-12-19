@@ -231,6 +231,12 @@ svg { display: block; }
   background: rgba(255, 255, 255, 0.03);
 }
 .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-faint); }
+.lang-toggle {
+  display: grid; place-items: center; min-width: 42px; height: 34px; padding: 0 10px; border-radius: 10px;
+  border: 1px solid var(--line-strong); background: rgba(255,255,255,.035); color: var(--cyan);
+  font: 700 11px/1 var(--mono); letter-spacing: .04em; transition: background .15s ease, border-color .15s ease;
+}
+.lang-toggle:hover, .lang-toggle:focus-visible { background: var(--cyan-glow); border-color: rgba(85,215,191,.5); }
 .status-dot.ok { background: var(--ok); box-shadow: 0 0 10px rgba(85, 215, 191, 0.8); }
 .status-dot.warn { background: var(--warn); box-shadow: 0 0 10px rgba(240, 177, 99, 0.7); }
 .status-dot.bad { background: var(--bad); box-shadow: 0 0 10px rgba(239, 118, 112, 0.7); }
