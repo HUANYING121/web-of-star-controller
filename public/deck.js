@@ -1,8 +1,8 @@
 /**
- * Web of Star Controller — Stream Deck 配置与玩家状态检测引擎。
+ * Web of Star Controller — 分键控制台配置与玩家状态检测引擎。
  * 纯 ESM，不依赖 DOM；app.js 负责绘制，Node 测试可直接导入本模块。
  */
-import { ACTION_CATALOG } from './catalog.js?v=20261220-0450';
+import { ACTION_CATALOG } from './catalog.js?v=20261220-0455';
 
 export const DECK_COLUMNS = 4;
 export const DECK_SLOTS = 12;

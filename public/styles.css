@@ -687,7 +687,7 @@ svg { display: block; }
 }
 
 /* ==========================================================================
-   Stream Deck control surface — configurable 4 × 3 key decks
+   Configurable key-deck control surface — 4 × 3 keys
    ========================================================================== */
 .deck-shell { display: grid; gap: 12px; min-width: 0; }
 .deck-hero {

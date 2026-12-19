@@ -1,22 +1,22 @@
 /* Web of Star Controller — 原生 ESM，无外部依赖。所有遥测文本只通过 textContent 写入。 */
 
-import { ACTION_CATALOG } from './catalog.js?v=20261220-0450';
+import { ACTION_CATALOG } from './catalog.js?v=20261220-0455';
 import {
   LifeTracker, ShipWatch, MissionWatch, evaluateControl, requiresHoldConfirmation,
   HOLD_TO_CONFIRM_MS, atmosphereBand,
-} from './insights.js?v=20261220-0450';
+} from './insights.js?v=20261220-0455';
 import {
   DECK_SLOTS, DECK_SYSTEM_ACTIONS, DECK_CONTEXTS, DECK_STORAGE_KEY, isDeckSystemAction,
   createDefaultDeck, normalizeDeckConfig, parseStoredDeck, serializeDeckConfig,
   detectPlayerContext, resolveAutoPage, assignAutoContext, addCustomDeckPage,
   deleteCustomPage, resetBuiltinPage, resetAllDeck, moveDeckPage,
   deckSwitchFamily, presentDeckControl, resolveDeckSendAction, normalizeDeckActionId, buildDeckPickerCatalog,
-} from './deck.js?v=20261220-0450';
+} from './deck.js?v=20261220-0455';
 
 const $ = (id) => document.getElementById(id);
 const API_HEADERS = { 'X-Control-Client': 'web-of-star-controller' };
 const DEFAULT_ENDPOINT = '127.0.0.1:2942';
-const CLIENT_BUILD = '20261220-0450';
+const CLIENT_BUILD = '20261220-0455';
 const SCROLL_TAP_GUARD_MS = 380;
 const PRESS_MOVE_CANCEL_PX = 12;
 
@@ -227,7 +227,7 @@ function actionGlyph(info, extraClass = '') {
   return glyph;
 }
 
-// ---------- StarDeck-inspired telemetry insights ----------
+// ---------- telemetry insights ----------
 const CRITICAL_NAMES = { shields_down: '护盾已全部失效', hull: '船体进入临界区', hydrogen: '氢燃料进入临界区', quantum: '量子燃料进入临界区' };
 
 function atmosphereText(value) {
@@ -768,7 +768,7 @@ function bindActionButton(button, action) {
   button.addEventListener('contextmenu', (event) => event.preventDefault());
 }
 
-// ---------- Stream Deck control surface ----------
+// ---------- 分键控制台（单键操作面板） ----------
 function loadDeckState() {
   const d = state.deck;
   try {
@@ -1072,7 +1072,7 @@ function renderControls(root, s, force = state.controlsForce) {
   toggle.addEventListener('click', deckToggleAuto);
   const editButton = h('button', { class: `btn btn-small deck-edit-toggle ${d.edit ? 'is-active btn-primary' : 'btn-ghost'}`.trim(), type: 'button' }, icon(d.edit ? 'check' : 'settings'), d.edit ? '完成编辑' : '编辑按键');
   editButton.addEventListener('click', () => { if (state.hold) cancelHold(); d.edit = !d.edit; d.pickerSlot = null; d.pageEditor = false; d.revision += 1; state.controlsForce = true; scheduleRender(); });
-  const heroMain = h('div', { class: 'deck-hero-main' }, h('div', { class: 'brand-mark mini', 'aria-hidden': 'true' }, icon('control')), h('div', {}, h('div', { class: 'deck-kicker' }, 'STREAM DECK · 控制面板'), h('h2', { class: 'deck-title' }, page.title), h('div', { class: 'deck-context-line' }, h('span', { class: `deck-context ${contextClass}` }, icon(ctx.icon || 'crew'), `${ctx.label}${ctx.detail ? ` · ${ctx.detail}` : ''}`), d.lastAutoSwitch && cfg.autoFollow ? h('span', { class: 'deck-detail' }, `最近自动切换：${clock(d.lastAutoSwitch.at)} → ${d.lastAutoSwitch.to}`) : null), h('p', { class: 'deck-detail' }, cfg.autoFollow ? d.manualOverride ? '当前是手动选页的临时覆盖；玩家状态变化后会自动恢复跟随。' : autoActive ? '正在跟随游戏遥测；玩家状态改变时自动打开对应控制布局。' : autoTarget ? `当前状态对应「${autoTarget.title}」，可点「恢复自动」回到该页。` : '当前玩家状态没有绑定专用布局；保持现有页面并继续监听状态变化。' : '自动跟随已关闭；点击页面标签可手动切换，或重新开启自动跟随。') ));
+  const heroMain = h('div', { class: 'deck-hero-main' }, h('div', { class: 'brand-mark mini', 'aria-hidden': 'true' }, icon('control')), h('div', {}, h('div', { class: 'deck-kicker' }, '分键控制台 · 控制面板'), h('h2', { class: 'deck-title' }, page.title), h('div', { class: 'deck-context-line' }, h('span', { class: `deck-context ${contextClass}` }, icon(ctx.icon || 'crew'), `${ctx.label}${ctx.detail ? ` · ${ctx.detail}` : ''}`), d.lastAutoSwitch && cfg.autoFollow ? h('span', { class: 'deck-detail' }, `最近自动切换：${clock(d.lastAutoSwitch.at)} → ${d.lastAutoSwitch.to}`) : null), h('p', { class: 'deck-detail' }, cfg.autoFollow ? d.manualOverride ? '当前是手动选页的临时覆盖；玩家状态变化后会自动恢复跟随。' : autoActive ? '正在跟随游戏遥测；玩家状态改变时自动打开对应控制布局。' : autoTarget ? `当前状态对应「${autoTarget.title}」，可点「恢复自动」回到该页。` : '当前玩家状态没有绑定专用布局；保持现有页面并继续监听状态变化。' : '自动跟随已关闭；点击页面标签可手动切换，或重新开启自动跟随。') ));
   const heroActions = h('div', { class: 'deck-hero-actions' }, toggle, d.manualOverride && cfg.autoFollow ? (() => { const btn = h('button', { class: 'btn btn-small btn-primary', type: 'button' }, icon('refresh'), '恢复自动'); btn.addEventListener('click', deckRestoreAuto); return btn; })() : null, editButton);
   const hero = h('section', { class: 'deck-hero' }, heroMain, heroActions);
 

@@ -8,20 +8,15 @@ import { ACTION_ICONS } from '../public/game-icons/manifest.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
-const SOURCE = 'C:\\Users\\MOSS\\Downloads\\Compressed\\sc-stardeck-plugin-1.0.1\\assets.toml';
+const SNAPSHOT = path.join(HERE, 'upstream-actions-1.0.1.json');
 const FONT_DIR = path.join(ROOT, 'public', 'fonts');
 const ICON_DIR = path.join(ROOT, 'public', 'game-icons');
 
 function sourceActions() {
-  const text = fs.readFileSync(SOURCE, 'utf8');
-  const blocks = text.split(/\n\s*\[\[asset\]\]\s*\n/).slice(1);
-  return blocks.map((block) => {
-    const m = block.match(/\baction\s*=\s*"([^"]+)"/);
-    return m ? m[1] : null;
-  }).filter(Boolean);
+  return JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8'));
 }
 
-test('目录与 StarDeck 1.0.1 assets.toml 的动作集合完全一致', () => {
+test('目录与上游 1.0.1 动作快照集合完全一致', () => {
   const expected = sourceActions();
   assert.equal(expected.length, 193);
   assert.equal(Object.keys(ACTION_CATALOG).length, 193);

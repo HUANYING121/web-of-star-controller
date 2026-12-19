@@ -1,4 +1,4 @@
-// 动作目录：动作快照与英文短标签取自 StarDeck 1.0.1。
+// 动作目录：动作快照与英文短标签来自上游动作资源 1.0.1，来源和许可见 THIRD_PARTY_NOTICES.md。
 // 依据 Star Citizen Developer Terms and Licence 做非商业 Star Citizen 项目适配，非官方。
 // 中文名称由 Web of Star Controller 本地化；运行时仍以游戏 ListTriggerableActions 白名单为准，本目录只用于标签与分组。
 import { ACTION_ICONS } from './game-icons/manifest.js';

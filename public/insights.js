@@ -1,5 +1,5 @@
 // 领域洞察纯逻辑：生命状态、舰船趋势、任务提醒、危险动作与状态镜像。
-// 算法源自 StarDeck 1.0.1 的行为约定，并做了无依赖、可序列化、可测试的实现。
+// 行为约定参考上游动作插件 1.0.1，并做了无依赖、可序列化、可测试的独立实现。
 
 export const HOLD_TO_CONFIRM_MS = 1500;
 
@@ -178,7 +178,7 @@ export class ShipWatch {
   observe(frame, { live = true, stale = false, now = Date.now() } = {}) {
     if (!live) return this.reset(now);
     const state = frame?.vehicle?.state;
-    // 机外帧没有舰船状态：像 StarDeck 一样清空历史，重新入船后重新取样。
+    // 机外帧没有舰船状态：清空历史，重新入船后重新取样。
     if (!state) return this.reset(now);
 
     const previous = this.lastView || ShipWatch.cleanView(true, now);
